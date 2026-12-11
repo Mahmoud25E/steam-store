@@ -52,6 +52,14 @@ footer{text-align:center;color:var(--muted);padding:30px 12px;line-height:2}
 .admin-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
 .section-title{font-size:22px;margin:28px 0 14px;padding-bottom:10px;border-bottom:3px solid #e3f0fa}
 label{font-weight:700;display:block}label input{margin-top:8px}
+
+.features{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin:0 0 22px}
+.feature{background:#fff;border:1px solid var(--line);border-radius:20px;padding:20px;text-align:center;box-shadow:0 8px 24px rgba(7,24,46,.06)}
+.feature .ic{font-size:34px}.feature b{display:block;margin:8px 0 4px;font-size:17px}
+.card img{transition:.35s}.card:hover img{transform:scale(1.04)}
+.section-head{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 16px}
+.section-head h2{margin:0;font-size:28px}.section-head p{margin:4px 0 0;color:var(--muted)}
+#checkoutPanel{border:2px solid #bfe3ff;background:linear-gradient(180deg,#fff,#f4faff)}
 </style>
 </head>
 <body>
@@ -65,7 +73,14 @@ label{font-weight:700;display:block}label input{margin-top:8px}
 <div class="badges"><span>ضمان 3 سنين على الجسم</span><span>توصيل لجميع المحافظات</span><span>طلب من الموقع مباشرة</span></div>
 </div></section>
 <div class="wrap">
-  <div class="bar">
+  <div class="features">
+<div class="feature"><div class="ic">❄️</div><b>تبريد يعتمد عليه</b><span class="muted">تلاجات عرض لجميع أنواع المحلات</span></div>
+<div class="feature"><div class="ic">🛡️</div><b>ضمان 3 سنين</b><span class="muted">ضمان على جسم التلاجة</span></div>
+<div class="feature"><div class="ic">🚚</div><b>توصيل للمحافظات</b><span class="muted">من طوخ، القليوبية لكل مصر</span></div>
+<div class="feature"><div class="ic">🛒</div><b>طلب من الموقع</b><span class="muted">اختار واطلب في دقايق</span></div>
+</div>
+<div class="section-head"><div><h2>منتجاتنا</h2><p>اختار التلاجة المناسبة لمحلك</p></div></div>
+<div class="bar">
     <input class="search" id="search" placeholder="ابحث عن تلاجة...">
     <select id="category" style="max-width:220px">
       <option value="">كل الأنواع</option><option>جزارة</option><option>مشروبات</option><option>حلويات</option><option>رأسية</option><option>فريزر عرض</option><option>أخرى</option>
@@ -79,7 +94,16 @@ label{font-weight:700;display:block}label input{margin-top:8px}
     <button class="close-x" onclick="document.getElementById('cartPanel').classList.add('hidden')">✕</button>
     <h2>🛒 عربة التسوق</h2>
     <div id="cartItems"></div>
-    <div class="total-box">الإجمالي: <b><span id="cartTotal">0</span> جنيه</b></div><h3>بيانات الطلب</h3>
+    <div class="total-box">الإجمالي: <b><span id="cartTotal">0</span> جنيه</b></div>    <button id="checkoutBtn" class="ok" style="width:100%;padding:16px;font-size:17px">إتمام الشراء ←</button>
+    <button class="secondary" style="width:100%;padding:14px;margin-top:10px" onclick="document.getElementById('cartPanel').classList.add('hidden')">متابعة التسوق</button>
+  </div></section>
+
+
+  <section id="checkoutPanel" class="panel hidden">
+    <h2 style="margin-top:0">إتمام الطلب</h2>
+    <div id="checkoutSummary"></div>
+    <div class="total-box">الإجمالي: <b><span id="checkoutTotal">0</span> جنيه</b></div>
+<h3>بيانات الطلب</h3>
     <div class="row">
       <input id="custName" placeholder="الاسم بالكامل">
       <input id="custPhone" placeholder="رقم الموبايل / واتساب">
@@ -88,8 +112,7 @@ label{font-weight:700;display:block}label input{margin-top:8px}
     </div>
     <p><textarea id="custNotes" rows="2" placeholder="ملاحظات (اختياري)"></textarea></p>
     <button id="orderBtn" class="ok" style="width:100%;padding:16px;font-size:17px">تأكيد الطلب من الموقع</button>
-  </div></section>
-
+  </section>
 </div>
 <footer>STEAM — طوخ، القليوبية — واتساب: 01003500466</footer>
 <div id="toast" class="toast hidden"></div>
@@ -162,6 +185,14 @@ function renderCart(){
 window.removeLine = i => { cart.splice(i,1); saveCart(); };
 window.changeQty = (i,d) => { cart[i].qty+=d; if(cart[i].qty<1) cart.splice(i,1); saveCart(); };
 
+$('checkoutBtn').onclick = () => {
+  if(!cart.length) return toast('عربة التسوق فاضية');
+  $('cartPanel').classList.add('hidden');
+  $('checkoutSummary').innerHTML = cart.map(x=>`<div class="cart-line"><div class="grow"><b>${esc(x.name)}</b><div class="muted">${money(x.price)} جنيه × ${x.qty}</div></div><b>${money(x.price*x.qty)} جنيه</b></div>`).join('');
+  $('checkoutTotal').textContent = money(cart.reduce((s,x)=>s+x.price*x.qty,0));
+  $('checkoutPanel').classList.remove('hidden');
+  $('checkoutPanel').scrollIntoView({behavior:'smooth'});
+};
 $('orderBtn').onclick = async () => {
   if(!cart.length) return toast('السلة فاضية');
   const order = {
@@ -171,7 +202,7 @@ $('orderBtn').onclick = async () => {
   if(!order.customer.name || !/^[0-9+ ]{10,15}$/.test(order.customer.phone)) return toast('اكتب الاسم ورقم موبايل صحيح');
   try{ if(db) await fb.addDoc(fb.collection(db,'orders'), order);
   else { const o=localOrders(); o.unshift({id:'local-'+Date.now(),...order}); setLocalOrders(o); } }catch(e){ return toast('الطلب ما اتبعتش، جرب تاني أو كلمنا واتساب'); }
-  cart=[]; saveCart(); toast('تم استلام طلبك، هنكلمك للتأكيد');
+  cart=[]; saveCart(); $('checkoutPanel').classList.add('hidden'); window.scrollTo({top:0,behavior:'smooth'}); toast('تم استلام طلبك، هنكلمك للتأكيد');
 };
 
 $('cartBtn').onclick = () => $('cartPanel').classList.remove('hidden');
