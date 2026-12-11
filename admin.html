@@ -192,7 +192,7 @@ $('saveProductBtn').onclick = async () => {
   if(!p.name || !p.price) return toast('اكتب اسم المنتج والسعر');
   const id=$('pId').value;
   try{ if(db){ if(id) await fb.setDoc(fb.doc(db,'products',id),p); else await fb.addDoc(fb.collection(db,'products'),p); } }catch(e){ return toast('الحفظ فشل: '+(e.code||e.message)); }
-  else { const list=localProducts(); if(id){ const i=list.findIndex(x=>x.id===id); list[i]={id,...p}; } else list.push({id:'local-'+Date.now(),...p}); setLocalProducts(list); }
+  if(!db) { const list=localProducts(); if(id){ const i=list.findIndex(x=>x.id===id); list[i]={id,...p}; } else list.push({id:'local-'+Date.now(),...p}); setLocalProducts(list); }
   $('clearProductBtn').click(); await loadData(); toast('اتحفظ المنتج');
 };
 
