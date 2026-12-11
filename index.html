@@ -96,6 +96,32 @@ label{font-weight:700;display:block}label input{margin-top:8px}
 .qty-row b{font-size:20px;min-width:28px;text-align:center}
 .back-btn{background:#e8f2fa;color:var(--ink);margin-bottom:16px}
 @media(max-width:760px){.detail{grid-template-columns:1fr}.detail .d-img{min-height:300px}.detail .d-body{padding:22px}.detail h2{font-size:26px}}
+
+body{background:#e9f2f9;padding-bottom:76px}
+header{background:#fff;color:var(--ink);box-shadow:0 6px 24px rgba(7,24,46,.08)}
+.logo{color:var(--dark)}.tagline{color:var(--muted)}
+.hero-card{background:linear-gradient(150deg,#062544,#075b96 60%,#0799bd);border-radius:30px;padding:34px 28px}
+.hero-grid{display:grid;grid-template-columns:1.25fr .75fr;gap:20px;align-items:center}
+.hero-img{width:100%;max-height:330px;object-fit:contain;filter:drop-shadow(0 26px 28px rgba(0,0,0,.35))}
+.hero-cta{display:inline-block;margin-top:22px;background:#0bb5d6;color:#fff;font-weight:900;padding:15px 26px;border-radius:999px;text-decoration:none;box-shadow:0 14px 28px rgba(11,181,214,.35)}
+.badges span{display:flex;align-items:center;gap:8px}
+.features{grid-template-columns:1fr}
+.feature{text-align:center;padding:28px 20px}
+.feature .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:20px;border-top:1px solid var(--line);padding-top:18px}
+.feature .mini div{color:var(--muted);font-weight:700}.feature .mini b{display:block;font-size:24px;margin-bottom:6px}
+.pills{display:flex;gap:9px;flex-wrap:wrap;margin:0 0 18px}
+.pill{background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:999px;padding:10px 18px;font-weight:800;cursor:pointer}
+.pill.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bar{border-radius:999px;padding:8px}.bar input,.bar select{border:0;background:transparent;box-shadow:none}
+.card{border-radius:22px}.card button{background:linear-gradient(135deg,#0aa8cf,#0877d1);border-radius:999px}
+.rating{color:#f5a623;font-weight:900;font-size:14px}
+.cta-box{background:#fff;border-radius:24px;padding:30px;text-align:center;box-shadow:0 12px 32px rgba(7,24,46,.08);margin:28px 0}
+.cta-box a{display:inline-block;background:#0a9d6c;color:#fff;font-weight:900;padding:14px 28px;border-radius:999px;text-decoration:none;margin-top:12px}
+footer{background:var(--dark);color:#cfe2f2;border-radius:28px 28px 0 0;margin-top:20px}
+.bottom-nav{position:fixed;bottom:0;left:0;right:0;z-index:40;background:rgba(255,255,255,.96);backdrop-filter:blur(12px);border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:8px 6px calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav button,.bottom-nav a{background:none;color:var(--ink);box-shadow:none;text-align:center;text-decoration:none;font-weight:800;font-size:13px;padding:6px 2px}
+.bottom-nav span{display:block;font-size:23px;margin-bottom:2px}
+@media(max-width:700px){.hero-grid{grid-template-columns:1fr}.hero-img{max-height:240px}.hero-card{text-align:center}.badges{justify-content:center}}
 </style>
 </head>
 <body>
@@ -103,19 +129,24 @@ label{font-weight:700;display:block}label input{margin-top:8px}
 <div><div class="logo">STEAM<span>.</span></div><div class="tagline">لجميع انواع تلاجات العرض</div></div>
 <button id="cartBtn" class="cart-fab">🛒 عربة التسوق <b id="cartCount">0</b></button>
 </div></header>
-<section class="hero"><div class="hero-card">
+<section class="hero"><div class="hero-card"><div class="hero-grid">
+<div>
 <h1>جهّز محلك بتلاجة عرض تليق بيه</h1>
 <p>تلاجات جزارة ومشروبات وحلويات ورأسية وفريزر عرض، من طوخ القليوبية وتوصيل لجميع المحافظات. اختار اللي يناسب محلك واطلب من الموقع على طول.</p>
-<div class="badges"><span>ضمان 3 سنين على الجسم</span><span>توصيل لجميع المحافظات</span><span>طلب من الموقع مباشرة</span></div>
-</div></section>
-<div class="wrap">
-  <div class="features">
-<div class="feature"><div class="ic">❄️</div><b>تبريد يعتمد عليه</b><span class="muted">تلاجات عرض لجميع أنواع المحلات</span></div>
-<div class="feature"><div class="ic">🛡️</div><b>ضمان 3 سنين</b><span class="muted">ضمان على جسم التلاجة</span></div>
-<div class="feature"><div class="ic">🚚</div><b>توصيل للمحافظات</b><span class="muted">من طوخ، القليوبية لكل مصر</span></div>
-<div class="feature"><div class="ic">🛒</div><b>طلب من الموقع</b><span class="muted">اختار واطلب في دقايق</span></div>
+<a class="hero-cta" href="#productsTitle">تصفح جميع التلاجات ←</a>
+<div class="badges"><span>🛡️ ضمان 3 سنين على الجسم</span><span>🚚 توصيل لجميع المحافظات</span><span>🛒 طلب من الموقع مباشرة</span></div>
 </div>
-<div class="section-head"><div><h2>منتجاتنا</h2><p>اختار التلاجة المناسبة لمحلك</p></div></div>
+<img class="hero-img" id="heroImg" alt="تلاجة عرض STEAM" onerror="this.style.display='none'">
+</div></div></section>
+<div class="wrap">
+  <div class="features"><div class="feature">
+<div class="ic">❄️</div><b style="font-size:24px">تبريد يعتمد عليه</b>
+<span class="muted">تلاجات عرض لجميع أنواع المحلات — ضمان 3 سنين على الجسم</span>
+<div class="mini"><div><b>💡</b>إضاءة داخلية</div><div><b>⚡</b>توفير الطاقة</div><div><b>🔧</b>صيانة ودعم</div></div>
+</div></div>
+<div class="section-head" id="productsTitle"><div><h2>اختر حسب نشاطك</h2><p>تلاجات لكل نوع محل</p></div></div>
+<div class="pills" id="catPills"></div>
+<div class="section-head" style="display:none"><div><h2>منتجاتنا</h2><p>اختار التلاجة المناسبة لمحلك</p></div></div>
 <div class="bar">
     <input class="search" id="search" placeholder="ابحث عن تلاجة...">
     <select id="category" style="max-width:220px">
@@ -153,7 +184,7 @@ label{font-weight:700;display:block}label input{margin-top:8px}
         <div class="qty-row"><span><b>الكمية</b></span>
           <div class="qty"><button class="secondary" onclick="detailQtyChange(1)">+</button><b id="dQty">1</b><button class="secondary" onclick="detailQtyChange(-1)">−</button></div>
         </div>
-        <button id="dAddBtn" style="width:100%;padding:17px;font-size:18px">🛒 أضف لعربة التسوق</button>
+        <button id="dAddBtn" style="width:100%;padding:17px;font-size:18px">اطلب الآن</button>
         <a id="dWhats" href="https://wa.me/201003500466" target="_blank" style="display:block;text-align:center;margin-top:14px;font-weight:800;color:var(--ok);text-decoration:none">أو اسأل عن المنتج على واتساب</a>
       </div>
     </div>
@@ -173,7 +204,17 @@ label{font-weight:700;display:block}label input{margin-top:8px}
     <button id="orderBtn" class="ok" style="width:100%;padding:16px;font-size:17px">تأكيد الطلب من الموقع</button>
   </section>
 </div>
-<footer>STEAM — طوخ، القليوبية — واتساب: 01003500466</footer>
+<div class="cta-box"><h2 style="margin:0">محتاج استشارة أو تفصيل خاص؟ تواصل معنا</h2>
+<p class="muted">قولنا نوع محلك ومقاسه وهنرشح لك التلاجة المناسبة.</p>
+<a href="https://wa.me/201003500466" target="_blank">💬 تواصل عبر الواتساب</a></div>
+<footer><div class="logo" style="color:#fff">STEAM<span>.</span></div>
+لجميع انواع تلاجات العرض وفريزر عرض<br>طوخ، القليوبية — واتساب: 01003500466</footer>
+<nav class="bottom-nav">
+<button onclick="window.scrollTo({top:0,behavior:'smooth'})"><span>🏠</span>الرئيسية</button>
+<button onclick="document.getElementById('productsTitle').scrollIntoView({behavior:'smooth'})"><span>▦</span>المنتجات</button>
+<button onclick="document.getElementById('cartPanel').classList.remove('hidden')"><span>🛒</span>عربة التسوق</button>
+<a href="https://wa.me/201003500466" target="_blank"><span>💬</span>واتساب</a>
+</nav>
 <div id="toast" class="toast hidden"></div>
 
 <script src="firebase-config.js"></script>
@@ -228,7 +269,7 @@ function renderProducts(){
       <div class="body">
         <h3>${esc(p.name||'')}</h3>
         <p class="desc">${esc(p.desc||'تلاجة عرض عملية بتبريد قوي وشكل يليق بمحلك.')}</p>
-        <div class="price-row">
+        <div class="rating">★★★★★ <span class="muted">ضمان 3 سنين</span></div><div class="price-row">
           <div class="price"><small>السعر</small>${money(p.price)} جنيه</div>
           <span class="stock">● متاح</span>
         </div>
@@ -310,6 +351,14 @@ $('dAddBtn').onclick = () => {
   saveCart(); toast('اتضاف لعربة التسوق 🛒'); $('cartPanel').classList.remove('hidden');
 };
 
+const CATS=['','جزارة','مشروبات','حلويات','رأسية','فريزر عرض','أخرى'];
+function renderPills(){
+  $('catPills').innerHTML=CATS.map(c=>`<button class="pill ${$('category').value===c?'active':''}" onclick="pickCat('${c}')">${c||'الكل'}</button>`).join('');
+}
+window.pickCat=c=>{ $('category').value=c; renderPills(); renderProducts(); };
+const _renderProducts=renderProducts;
+renderProducts=function(){ _renderProducts(); const fp=products.find(p=>p.image); if(fp&&$('heroImg')){$('heroImg').src=fp.image;$('heroImg').style.display='block';} };
+renderPills();
 renderCart();
 initFirebase().then(loadData).catch(()=>loadData());
 </script>
