@@ -89,7 +89,8 @@ label{font-weight:700;display:block}label input{margin-top:8px}
       <button id="logoutBtn" class="danger">خروج</button>
       <h3 class="section-title">المنتجات المسجلة</h3>
       <div id="adminProducts"></div>
-      <h3 class="section-title">الطلبات الواردة</h3>
+      <h3 class="section-title">الطلبات الواردة ومتابعتها</h3>
+      <div id="orderFilters" style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px"></div>
       <div id="adminOrders"></div>
     </div>
   </section>
@@ -185,8 +186,33 @@ if($('orderBtn')) $('orderBtn').onclick = async () => {
 
 function renderAdmin(){
   $('adminProducts').innerHTML = products.length ? '<table>'+products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)} جنيه</td><td>${esc(p.category||'')}</td><td><button class="secondary" onclick="editProduct('${esc(p.id)}')">تعديل</button> <button class="danger" onclick="deleteProduct('${esc(p.id)}')">حذف</button></td></tr>`).join('')+'</table>' : '<p class="muted">لسه مفيش منتجات، سجل أول منتج من فوق.</p>';
-  $('adminOrders').innerHTML = orders.length ? '<table>'+orders.map(o=>`<tr><td>${esc(o.customer?.name||'')}<br><span class="muted">${esc(o.customer?.phone||'')} — ${esc(o.customer?.city||'')}</span></td><td>${(o.items||[]).map(i=>esc(i.name)+' × '+Number(i.qty||0)).join('<br>')}</td><td>${money(o.total)} جنيه</td><td>${esc(o.status||'')}</td></tr>`).join('')+'</table>' : '<p class="muted">لا توجد طلبات بعد.</p>';
+  renderOrders();
 }
+let orderFilter='';
+const ORDER_STATUSES=['جديد','بيجهز','جاهز للتسليم','تم التسليم','ملغي'];
+function statusColor(st){return {'جديد':'#0877d1','بيجهز':'#e08a00','جاهز للتسليم':'#7b3fe4','تم التسليم':'#0a9d6c','ملغي':'#d64545'}[st]||'#66788c';}
+function renderOrders(){
+  const counts={}; ORDER_STATUSES.forEach(st=>counts[st]=orders.filter(o=>(o.status||'جديد')===st).length);
+  $('orderFilters').innerHTML = `<button class="${orderFilter===''?'':'secondary'}" onclick="setOrderFilter('')">الكل (${orders.length})</button>` +
+    ORDER_STATUSES.map(st=>`<button class="${orderFilter===st?'':'secondary'}" onclick="setOrderFilter('${st}')">${st} (${counts[st]})</button>`).join('');
+  const list = orderFilter ? orders.filter(o=>(o.status||'جديد')===orderFilter) : orders;
+  $('adminOrders').innerHTML = list.length ? '<table><tr><th>الزبون</th><th>الطلب</th><th>الإجمالي</th><th>الحالة</th><th>تغيير الحالة</th></tr>'+list.map(o=>`<tr>
+    <td><b>${esc(o.customer?.name||'')}</b><br><span class="muted">${esc(o.customer?.phone||'')} — ${esc(o.customer?.city||'')}</span><br><span class="muted">${esc(o.customer?.address||'')}</span></td>
+    <td>${(o.items||[]).map(i=>esc(i.name)+' × '+Number(i.qty||0)).join('<br>')}</td>
+    <td><b>${money(o.total)} جنيه</b></td>
+    <td><span class="chip" style="background:${statusColor(o.status||'جديد')}22;color:${statusColor(o.status||'جديد')}">${esc(o.status||'جديد')}</span></td>
+    <td><select onchange="updateOrderStatus('${esc(o.id)}',this.value)">${ORDER_STATUSES.map(st=>`<option ${st===(o.status||'جديد')?'selected':''}>${st}</option>`).join('')}</select></td></tr>`).join('')+'</table>'
+    : '<p class="muted">لا توجد طلبات في الحالة دي.</p>';
+}
+window.setOrderFilter = st => { orderFilter=st; renderOrders(); };
+window.updateOrderStatus = async (id,status) => {
+  try{
+    if(db) await fb.updateDoc(fb.doc(db,'orders',id),{status});
+    else { const o=localOrders(); const i=o.findIndex(x=>x.id===id); if(i>=0)o[i].status=status; setLocalOrders(o); }
+    const ord=orders.find(x=>x.id===id); if(ord) ord.status=status;
+    renderOrders(); toast('حالة الطلب بقت: '+status);
+  }catch(e){ toast('تغيير الحالة فشل: '+(e.code||e.message)); }
+};
 window.editProduct = id => {
   const p=products.find(x=>x.id===id); if(!p) return;
   $('pId').value=p.id; $('pName').value=p.name||''; $('pPrice').value=p.price||'';
