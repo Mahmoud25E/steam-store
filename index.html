@@ -75,6 +75,27 @@ label{font-weight:700;display:block}label input{margin-top:8px}
 .stock{color:var(--ok);font-weight:800;font-size:13px;background:#e7f8f1;padding:5px 11px;border-radius:999px;white-space:nowrap}
 .card button{border-radius:16px}
 @media(max-width:640px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card .img-wrap img{height:150px}.card .body{padding:13px}.card h3{font-size:16px}.price{font-size:19px}.card .desc{display:none}.stock{display:none}}
+
+.card{cursor:pointer;border:0;box-shadow:0 14px 38px rgba(7,24,46,.10)}
+.card .img-wrap{background:linear-gradient(160deg,#f4faff,#dcefff);padding:14px}
+.card .img-wrap img{height:240px;object-fit:contain;filter:drop-shadow(0 16px 18px rgba(7,24,46,.18))}
+.card .img-wrap:after{display:none}
+.card button{cursor:pointer}
+.detail{background:#fff;border-radius:28px;box-shadow:var(--shadow);overflow:hidden;display:grid;grid-template-columns:1.05fr 1fr;margin-bottom:26px}
+.detail .d-img{background:linear-gradient(160deg,#eef7ff,#d6ecff);padding:26px;display:flex;align-items:center;justify-content:center;min-height:420px}
+.detail .d-img img{max-width:100%;max-height:520px;object-fit:contain;filter:drop-shadow(0 24px 26px rgba(7,24,46,.22))}
+.detail .d-body{padding:34px}
+.detail h2{font-size:34px;margin:10px 0;line-height:1.35}
+.detail .d-desc{color:var(--muted);line-height:2;font-size:17px}
+.detail .specs{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.detail .spec{background:#f2f8fd;border:1px solid var(--line);border-radius:16px;padding:14px}
+.detail .spec small{color:var(--muted);display:block}.detail .spec b{font-size:17px}
+.detail .d-price{font-size:38px;font-weight:900;color:var(--blue);margin:16px 0}
+.qty-row{display:flex;align-items:center;gap:14px;margin:18px 0}
+.qty-row .qty button{width:44px;height:44px;font-size:20px}
+.qty-row b{font-size:20px;min-width:28px;text-align:center}
+.back-btn{background:#e8f2fa;color:var(--ink);margin-bottom:16px}
+@media(max-width:760px){.detail{grid-template-columns:1fr}.detail .d-img{min-height:300px}.detail .d-body{padding:22px}.detail h2{font-size:26px}}
 </style>
 </head>
 <body>
@@ -114,6 +135,29 @@ label{font-weight:700;display:block}label input{margin-top:8px}
   </div></section>
 
 
+  <section id="productView" class="hidden">
+    <button class="back-btn" onclick="closeProduct()">→ رجوع للمنتجات</button>
+    <div class="detail">
+      <div class="d-img"><img id="dImage" alt=""></div>
+      <div class="d-body">
+        <span class="chip" id="dCategory"></span> <span class="stock">● متاح</span>
+        <h2 id="dName"></h2>
+        <p class="d-desc" id="dDesc"></p>
+        <div class="specs">
+          <div class="spec"><small>النوع</small><b id="dSpecCat"></b></div>
+          <div class="spec"><small>المقاس</small><b id="dSize"></b></div>
+          <div class="spec"><small>الضمان</small><b>3 سنين على الجسم</b></div>
+          <div class="spec"><small>التوصيل</small><b>لجميع المحافظات</b></div>
+        </div>
+        <div class="d-price" id="dPrice"></div>
+        <div class="qty-row"><span><b>الكمية</b></span>
+          <div class="qty"><button class="secondary" onclick="detailQtyChange(1)">+</button><b id="dQty">1</b><button class="secondary" onclick="detailQtyChange(-1)">−</button></div>
+        </div>
+        <button id="dAddBtn" style="width:100%;padding:17px;font-size:18px">🛒 أضف لعربة التسوق</button>
+        <a id="dWhats" href="https://wa.me/201003500466" target="_blank" style="display:block;text-align:center;margin-top:14px;font-weight:800;color:var(--ok);text-decoration:none">أو اسأل عن المنتج على واتساب</a>
+      </div>
+    </div>
+  </section>
   <section id="checkoutPanel" class="panel hidden">
     <h2 style="margin-top:0">إتمام الطلب</h2>
     <div id="checkoutSummary"></div>
@@ -175,7 +219,7 @@ function renderProducts(){
     .filter(p=>!q || (p.name+' '+(p.desc||'')).includes(q));
   $('empty').classList.toggle('hidden', list.length>0);
   $('products').innerHTML = list.map(p=>`
-    <article class="card">
+    <article class="card" onclick="openProduct('${esc(p.id)}')">
       <div class="img-wrap">
         <span class="cat-badge">${esc(p.category||'تلاجة عرض')}</span>
         ${p.size?`<span class="size-badge">📏 ${esc(p.size)}</span>`:''}
@@ -188,7 +232,7 @@ function renderProducts(){
           <div class="price"><small>السعر</small>${money(p.price)} جنيه</div>
           <span class="stock">● متاح</span>
         </div>
-        <button onclick="addToCart('${esc(p.id)}')">🛒 أضف لعربة التسوق</button>
+        <button onclick="event.stopPropagation();addToCart('${esc(p.id)}')">🛒 أضف لعربة التسوق</button>
       </div>
     </article>`).join('');
 }
@@ -229,6 +273,42 @@ $('orderBtn').onclick = async () => {
 $('cartBtn').onclick = () => $('cartPanel').classList.remove('hidden');
 $('cartPanel').addEventListener('click',e=>{ if(e.target.id==='cartPanel') $('cartPanel').classList.add('hidden'); });
 $('search').oninput = renderProducts; $('category').onchange = renderProducts;
+
+let detailId=null, detailQty=1;
+window.openProduct = id => {
+  const p=products.find(x=>x.id===id); if(!p) return;
+  detailId=id; detailQty=1; $('dQty').textContent=1;
+  $('dImage').src=p.image||''; $('dCategory').textContent=p.category||'تلاجة عرض';
+  $('dName').textContent=p.name||''; $('dDesc').textContent=p.desc||'تلاجة عرض عملية بتبريد قوي وشكل يليق بمحلك.';
+  $('dSpecCat').textContent=p.category||'—'; $('dSize').textContent=p.size||'اسألنا عن المقاس';
+  $('dPrice').textContent=money(p.price)+' جنيه';
+  $('dWhats').href='https://wa.me/201003500466?text='+encodeURIComponent('عاوز أعرف تفاصيل عن: '+(p.name||''));
+  document.querySelector('.hero').classList.add('hidden');
+  document.querySelector('.features').classList.add('hidden');
+  document.querySelector('.section-head').classList.add('hidden');
+  document.querySelector('.bar').classList.add('hidden');
+  $('products').classList.add('hidden'); $('empty').classList.add('hidden');
+  $('productView').classList.remove('hidden');
+  history.replaceState(null,'','#product-'+id);
+  window.scrollTo({top:0,behavior:'smooth'});
+};
+window.closeProduct = () => {
+  $('productView').classList.add('hidden');
+  document.querySelector('.hero').classList.remove('hidden');
+  document.querySelector('.features').classList.remove('hidden');
+  document.querySelector('.section-head').classList.remove('hidden');
+  document.querySelector('.bar').classList.remove('hidden');
+  $('products').classList.remove('hidden');
+  history.replaceState(null,'',' ');
+  renderProducts();
+};
+window.detailQtyChange = d => { detailQty=Math.max(1,detailQty+d); $('dQty').textContent=detailQty; };
+$('dAddBtn').onclick = () => {
+  const p=products.find(x=>x.id===detailId); if(!p) return;
+  const line=cart.find(x=>x.id===detailId);
+  if(line) line.qty+=detailQty; else cart.push({id:p.id,name:p.name,price:Number(p.price||0),qty:detailQty});
+  saveCart(); toast('اتضاف لعربة التسوق 🛒'); $('cartPanel').classList.remove('hidden');
+};
 
 renderCart();
 initFirebase().then(loadData).catch(()=>loadData());
