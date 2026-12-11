@@ -91,7 +91,7 @@ async function initFirebase(){
   const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
   const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
   const app = appMod.initializeApp(cfg);
-  db = fsMod.getFirestore(app); auth = authMod.getAuth(app); fb = {...fsMod, ...authMod};
+  db = fsMod.getFirestore(app,'default'); auth = authMod.getAuth(app); fb = {...fsMod, ...authMod};
   fb.onAuthStateChanged(auth, user=>{ $('loginBox').classList.toggle('hidden', !!user); $('dashBox').classList.toggle('hidden', !user); if(user) loadData(); });
   return true;
 }
@@ -191,7 +191,7 @@ $('saveProductBtn').onclick = async () => {
     available:$('pAvailable').value==='1'};
   if(!p.name || !p.price) return toast('اكتب اسم المنتج والسعر');
   const id=$('pId').value;
-  if(db){ if(id) await fb.setDoc(fb.doc(db,'products',id),p); else await fb.addDoc(fb.collection(db,'products'),p); }
+  try{ if(db){ if(id) await fb.setDoc(fb.doc(db,'products',id),p); else await fb.addDoc(fb.collection(db,'products'),p); } }catch(e){ return toast('الحفظ فشل: '+(e.code||e.message)); }
   else { const list=localProducts(); if(id){ const i=list.findIndex(x=>x.id===id); list[i]={id,...p}; } else list.push({id:'local-'+Date.now(),...p}); setLocalProducts(list); }
   $('clearProductBtn').click(); await loadData(); toast('اتحفظ المنتج');
 };

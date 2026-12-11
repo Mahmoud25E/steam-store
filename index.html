@@ -83,7 +83,7 @@ async function initFirebase(){
   const fsMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js');
   const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
   const app = appMod.initializeApp(cfg);
-  db = fsMod.getFirestore(app); auth = authMod.getAuth(app); fb = {...fsMod, ...authMod};
+  db = fsMod.getFirestore(app,'default'); auth = authMod.getAuth(app); fb = {...fsMod, ...authMod};
   return true;
 }
 
