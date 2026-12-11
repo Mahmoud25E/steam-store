@@ -5,48 +5,81 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>STEAM | لجميع انواع تلاجات العرض</title>
 <style>
-:root{--blue:#0b5cad;--dark:#10243e;--bg:#f4f7fb;--card:#fff;--muted:#66788c;--ok:#12805c}
-*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:var(--bg);color:var(--dark)}
-header{background:linear-gradient(135deg,var(--dark),var(--blue));color:#fff;padding:28px 18px;text-align:center}
-header h1{margin:0;font-size:34px;letter-spacing:1px}header p{margin:6px 0 0;opacity:.92}
-.wrap{max-width:1100px;margin:auto;padding:18px}
-.bar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:8px 0 16px}
-input,select,textarea{width:100%;padding:11px;border:1px solid #cfd9e4;border-radius:10px;background:#fff;font:inherit}
-.search{max-width:420px;flex:1}
-button{border:0;border-radius:10px;padding:11px 16px;background:var(--blue);color:#fff;font:inherit;cursor:pointer}
-button.secondary{background:#e7eef6;color:var(--dark)}button.danger{background:#c0392b}button.ok{background:var(--ok)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px}
-.card{background:var(--card);border-radius:16px;overflow:hidden;box-shadow:0 4px 18px rgba(16,36,62,.08)}
-.card img{width:100%;height:210px;object-fit:cover;background:#dbe7f3;display:block}
-.card .body{padding:14px}.card h3{margin:0 0 6px}.muted{color:var(--muted)}.price{font-size:22px;font-weight:800;color:var(--blue);margin:8px 0}
-.panel{background:#fff;border-radius:16px;padding:18px;box-shadow:0 4px 18px rgba(16,36,62,.08);margin:16px 0}
-.hidden{display:none}.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
-table{width:100%;border-collapse:collapse}td,th{padding:9px;border-bottom:1px solid #e5ebf2;text-align:right;vertical-align:top}
-.toast{position:fixed;bottom:18px;right:18px;left:18px;max-width:520px;margin:auto;background:var(--dark);color:#fff;padding:14px 18px;border-radius:12px;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.25)}
-footer{text-align:center;color:var(--muted);padding:26px 12px}
+:root{--blue:#0877d1;--cyan:#19c3e6;--dark:#07182e;--ink:#12263f;--bg:#eef5fb;--card:#fff;--muted:#6b7f95;--ok:#0a9d6c;--red:#d64545;--line:#dce8f2;--shadow:0 18px 45px rgba(7,24,46,.13)}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:radial-gradient(900px 420px at 85% -80px,#bfe9ff 0,transparent 60%),var(--bg);color:var(--ink)}
+header{position:sticky;top:0;z-index:30;background:rgba(7,24,46,.92);backdrop-filter:blur(14px);color:#fff;box-shadow:0 10px 30px rgba(7,24,46,.25)}
+.topbar{max-width:1180px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:14px}
+.logo{font-size:30px;font-weight:900;letter-spacing:2px}.logo span{color:var(--cyan)}
+.tagline{font-size:13px;opacity:.85}
+.cart-fab{position:relative;background:linear-gradient(135deg,var(--blue),var(--cyan));color:#fff;border:0;border-radius:999px;padding:12px 20px;font:inherit;font-weight:800;cursor:pointer;box-shadow:0 10px 24px rgba(8,119,209,.35)}
+.cart-fab b{background:#fff;color:var(--blue);border-radius:999px;padding:1px 9px;margin-inline-start:6px}
+.hero{max-width:1180px;margin:26px auto 0;padding:0 18px}
+.hero-card{background:linear-gradient(120deg,var(--dark),#0b4f86 55%,#0a9db8);color:#fff;border-radius:28px;padding:38px 30px;box-shadow:var(--shadow);overflow:hidden;position:relative}
+.hero-card:after{content:"❄";position:absolute;inset-inline-end:18px;top:-28px;font-size:170px;opacity:.13}
+.hero-card h1{margin:0 0 10px;font-size:clamp(28px,5vw,46px);line-height:1.25}
+.hero-card p{margin:0;opacity:.92;font-size:17px;max-width:680px;line-height:1.8}
+.badges{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}.badges span{background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.25);padding:8px 14px;border-radius:999px;font-weight:700;font-size:14px}
+.wrap{max-width:1180px;margin:auto;padding:22px 18px 40px}
+.bar{display:flex;gap:12px;flex-wrap:wrap;align-items:center;background:#fff;border:1px solid var(--line);border-radius:20px;padding:14px;box-shadow:0 8px 28px rgba(7,24,46,.07);margin-bottom:22px}
+input,select,textarea{width:100%;padding:13px 14px;border:1.5px solid var(--line);border-radius:14px;background:#fbfdff;font:inherit;transition:.2s}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--blue);box-shadow:0 0 0 4px rgba(8,119,209,.13);background:#fff}
+.search{flex:1;min-width:220px}.bar select{max-width:230px}
+button{border:0;border-radius:14px;padding:12px 18px;background:linear-gradient(135deg,var(--blue),#0a9db8);color:#fff;font:inherit;font-weight:800;cursor:pointer;transition:.2s}
+button:hover{transform:translateY(-1px);box-shadow:0 10px 22px rgba(8,119,209,.28)}
+button.secondary{background:#e8f2fa;color:var(--ink);box-shadow:none}button.danger{background:var(--red)}button.ok{background:linear-gradient(135deg,#07875c,#0abb7d)}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(262px,1fr));gap:20px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;overflow:hidden;box-shadow:0 10px 30px rgba(7,24,46,.08);transition:.25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-5px);box-shadow:var(--shadow)}
+.card img{width:100%;height:230px;object-fit:cover;background:linear-gradient(135deg,#d9efff,#f2f9ff);display:block}
+.card .body{padding:18px;display:flex;flex-direction:column;gap:6px;flex:1}
+.card h3{margin:0;font-size:20px}.muted{color:var(--muted);line-height:1.7}
+.chip{display:inline-block;background:#e8f5ff;color:var(--blue);font-weight:800;font-size:13px;padding:4px 11px;border-radius:999px}
+.price{font-size:27px;font-weight:900;color:var(--blue);margin:8px 0}
+.card button{margin-top:auto;width:100%;padding:14px;font-size:16px}
+.panel{background:#fff;border:1px solid var(--line);border-radius:24px;padding:24px;box-shadow:0 12px 34px rgba(7,24,46,.09);margin:18px 0}
+.hidden{display:none!important}.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}@media(max-width:640px){.row{grid-template-columns:1fr}.hero-card{padding:28px 20px}.bar select{max-width:none}}
+table{width:100%;border-collapse:collapse}td,th{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right;vertical-align:top}
+.drawer{position:fixed;inset:0;z-index:50;background:rgba(7,24,46,.55);backdrop-filter:blur(4px)}
+.drawer .sheet{position:absolute;top:0;bottom:0;inset-inline-end:0;width:min(480px,94vw);background:#fff;overflow:auto;padding:24px;box-shadow:-20px 0 50px rgba(0,0,0,.25);animation:slide .28s ease}
+@keyframes slide{from{transform:translateX(-40px);opacity:0}to{transform:none;opacity:1}}
+.drawer h2{margin-top:0}.close-x{float:left;background:#eef4fa;color:var(--ink);border-radius:50%;width:42px;height:42px;padding:0;font-size:20px}
+.cart-line{display:flex;gap:12px;align-items:center;border:1px solid var(--line);border-radius:18px;padding:14px;margin-bottom:12px;background:#fbfdff}
+.cart-line .grow{flex:1}.qty{display:flex;align-items:center;gap:8px}.qty button{width:36px;height:36px;padding:0;border-radius:50%}
+.total-box{background:#eef7ff;border:1.5px dashed #9fd0f5;border-radius:18px;padding:16px;font-size:20px;text-align:center;margin:16px 0}
+.toast{position:fixed;bottom:22px;right:18px;left:18px;z-index:60;max-width:540px;margin:auto;background:var(--dark);color:#fff;padding:16px 20px;border-radius:16px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.3);font-weight:700}
+footer{text-align:center;color:var(--muted);padding:30px 12px;line-height:2}
+.empty-box{text-align:center;background:#fff;border:1.5px dashed #b9d6ec;border-radius:24px;padding:48px 20px;color:var(--muted);font-size:18px}
+.admin-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:12px}
+.section-title{font-size:22px;margin:28px 0 14px;padding-bottom:10px;border-bottom:3px solid #e3f0fa}
+label{font-weight:700;display:block}label input{margin-top:8px}
 </style>
 </head>
 <body>
-<header>
-  <h1>STEAM</h1>
-  <p>لجميع انواع تلاجات العرض — طوخ، القليوبية — توصيل لجميع المحافظات — ضمان 3 سنين على الجسم</p>
-</header>
+<header><div class="topbar">
+<div><div class="logo">STEAM<span>.</span></div><div class="tagline">لجميع انواع تلاجات العرض</div></div>
+<button id="cartBtn" class="cart-fab">🛒 عربة التسوق <b id="cartCount">0</b></button>
+</div></header>
+<section class="hero"><div class="hero-card">
+<h1>جهّز محلك بتلاجة عرض تليق بيه</h1>
+<p>تلاجات جزارة ومشروبات وحلويات ورأسية وفريزر عرض، من طوخ القليوبية وتوصيل لجميع المحافظات. اختار اللي يناسب محلك واطلب من الموقع على طول.</p>
+<div class="badges"><span>ضمان 3 سنين على الجسم</span><span>توصيل لجميع المحافظات</span><span>طلب من الموقع مباشرة</span></div>
+</div></section>
 <div class="wrap">
   <div class="bar">
     <input class="search" id="search" placeholder="ابحث عن تلاجة...">
     <select id="category" style="max-width:220px">
       <option value="">كل الأنواع</option><option>جزارة</option><option>مشروبات</option><option>حلويات</option><option>رأسية</option><option>فريزر عرض</option><option>أخرى</option>
     </select>
-    <button id="cartBtn" class="secondary">السلة (<span id="cartCount">0</span>)</button>
   </div>
 
   <div id="products" class="grid"></div>
-  <p id="empty" class="muted hidden">لا توجد منتجات معروضة حاليًا.</p>
+  <div id="empty" class="empty-box hidden">لا توجد منتجات معروضة حاليًا، تابعنا قريبًا أو كلمنا واتساب 01003500466</div>
 
-  <section id="cartPanel" class="panel hidden">
-    <h2>سلة الشراء</h2>
+  <section id="cartPanel" class="drawer hidden"><div class="sheet">
+    <button class="close-x" onclick="document.getElementById('cartPanel').classList.add('hidden')">✕</button>
+    <h2>🛒 عربة التسوق</h2>
     <div id="cartItems"></div>
-    <p><b>الإجمالي: <span id="cartTotal">0</span> جنيه</b></p>
+    <div class="total-box">الإجمالي: <b><span id="cartTotal">0</span> جنيه</b></div><h3>بيانات الطلب</h3>
     <div class="row">
       <input id="custName" placeholder="الاسم بالكامل">
       <input id="custPhone" placeholder="رقم الموبايل / واتساب">
@@ -54,8 +87,8 @@ footer{text-align:center;color:var(--muted);padding:26px 12px}
       <input id="custAddress" placeholder="العنوان">
     </div>
     <p><textarea id="custNotes" rows="2" placeholder="ملاحظات (اختياري)"></textarea></p>
-    <button id="orderBtn" class="ok">تأكيد الطلب من الموقع</button>
-  </section>
+    <button id="orderBtn" class="ok" style="width:100%;padding:16px;font-size:17px">تأكيد الطلب من الموقع</button>
+  </div></section>
 
 </div>
 <footer>STEAM — طوخ، القليوبية — واتساب: 01003500466</footer>
@@ -108,7 +141,7 @@ function renderProducts(){
       <img src="${esc(p.image||'')}" alt="" onerror="this.style.display='none'">
       <div class="body">
         <h3>${esc(p.name||'')}</h3>
-        <div class="muted">${esc(p.category||'')} ${p.size?'— '+esc(p.size):''}</div>
+        <div><span class="chip">${esc(p.category||'')}</span> <span class="muted">${esc(p.size||'')}</span></div>
         <p>${esc(p.desc||'')}</p>
         <div class="price">${money(p.price)} جنيه</div>
         <button onclick="addToCart('${esc(p.id)}')">أضف للسلة</button>
@@ -119,14 +152,15 @@ window.addToCart = id => {
   const p = products.find(x=>x.id===id); if(!p) return;
   const line = cart.find(x=>x.id===id);
   if(line) line.qty++; else cart.push({id:p.id,name:p.name,price:Number(p.price||0),qty:1});
-  saveCart(); toast('اتضاف للسلة');
+  saveCart(); toast('اتضاف لعربة التسوق 🛒');
 };
 function renderCart(){
   $('cartCount').textContent = cart.reduce((s,x)=>s+x.qty,0);
   $('cartTotal').textContent = money(cart.reduce((s,x)=>s+x.price*x.qty,0));
-  $('cartItems').innerHTML = cart.length ? '<table>'+cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${money(x.price)} جنيه</td><td>× ${x.qty}</td><td><button class="danger" onclick="removeLine(${i})">حذف</button></td></tr>`).join('')+'</table>' : '<p class="muted">السلة فاضية.</p>';
+  $('cartItems').innerHTML = cart.length ? cart.map((x,i)=>`<div class="cart-line"><div class="grow"><b>${esc(x.name)}</b><div class="muted">${money(x.price)} جنيه</div></div><div class="qty"><button class="secondary" onclick="changeQty(${i},1)">+</button><b>${x.qty}</b><button class="secondary" onclick="changeQty(${i},-1)">−</button></div><button class="danger" onclick="removeLine(${i})">حذف</button></div>`).join('') : '<p class="muted">السلة فاضية.</p>';
 }
 window.removeLine = i => { cart.splice(i,1); saveCart(); };
+window.changeQty = (i,d) => { cart[i].qty+=d; if(cart[i].qty<1) cart.splice(i,1); saveCart(); };
 
 $('orderBtn').onclick = async () => {
   if(!cart.length) return toast('السلة فاضية');
@@ -140,7 +174,8 @@ $('orderBtn').onclick = async () => {
   cart=[]; saveCart(); toast('تم استلام طلبك، هنكلمك للتأكيد');
 };
 
-$('cartBtn').onclick = () => $('cartPanel').classList.toggle('hidden');
+$('cartBtn').onclick = () => $('cartPanel').classList.remove('hidden');
+$('cartPanel').addEventListener('click',e=>{ if(e.target.id==='cartPanel') $('cartPanel').classList.add('hidden'); });
 $('search').oninput = renderProducts; $('category').onchange = renderProducts;
 
 renderCart();
