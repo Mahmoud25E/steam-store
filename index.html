@@ -38,7 +38,6 @@ footer{text-align:center;color:var(--muted);padding:26px 12px}
       <option value="">كل الأنواع</option><option>جزارة</option><option>مشروبات</option><option>حلويات</option><option>رأسية</option><option>فريزر عرض</option><option>أخرى</option>
     </select>
     <button id="cartBtn" class="secondary">السلة (<span id="cartCount">0</span>)</button>
-    <button id="adminBtn" class="secondary">الداشبورد</button>
   </div>
 
   <div id="products" class="grid"></div>
@@ -58,37 +57,6 @@ footer{text-align:center;color:var(--muted);padding:26px 12px}
     <button id="orderBtn" class="ok">تأكيد الطلب من الموقع</button>
   </section>
 
-  <section id="adminPanel" class="panel hidden">
-    <h2>داشبورد ستيم</h2>
-    <div id="loginBox">
-      <div class="row">
-        <input id="adminEmail" type="email" placeholder="إيميل الأدمن">
-        <input id="adminPass" type="password" placeholder="كلمة المرور">
-      </div>
-      <p><button id="loginBtn">دخول</button></p>
-      <p class="muted">في وضع التجربة المحلي من غير Firebase، الدخول بأي إيميل وباسورد.</p>
-    </div>
-    <div id="dashBox" class="hidden">
-      <h3>إضافة / تعديل منتج</h3>
-      <input type="hidden" id="pId">
-      <div class="row">
-        <input id="pName" placeholder="اسم المنتج">
-        <input id="pPrice" type="number" min="0" placeholder="السعر بالجنيه">
-        <select id="pCategory"><option>جزارة</option><option>مشروبات</option><option>حلويات</option><option>رأسية</option><option>فريزر عرض</option><option>أخرى</option></select>
-        <input id="pSize" placeholder="المقاس (مثال: 150 سم)">
-        <input id="pImage" placeholder="رابط صورة المنتج">
-        <select id="pAvailable"><option value="1">متاح</option><option value="0">غير متاح</option></select>
-      </div>
-      <p><textarea id="pDesc" rows="3" placeholder="وصف المنتج"></textarea></p>
-      <button id="saveProductBtn" class="ok">حفظ المنتج</button>
-      <button id="clearProductBtn" class="secondary">منتج جديد</button>
-      <button id="logoutBtn" class="danger">خروج</button>
-      <h3>المنتجات المسجلة</h3>
-      <div id="adminProducts"></div>
-      <h3>الطلبات الواردة</h3>
-      <div id="adminOrders"></div>
-    </div>
-  </section>
 </div>
 <footer>STEAM — طوخ، القليوبية — واتساب: 01003500466</footer>
 <div id="toast" class="toast hidden"></div>
@@ -116,7 +84,6 @@ async function initFirebase(){
   const authMod = await import('https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js');
   const app = appMod.initializeApp(cfg);
   db = fsMod.getFirestore(app); auth = authMod.getAuth(app); fb = {...fsMod, ...authMod};
-  fb.onAuthStateChanged(auth, user=>{ $('loginBox').classList.toggle('hidden', !!user); $('dashBox').classList.toggle('hidden', !user); if(user) loadData(); });
   return true;
 }
 
@@ -124,14 +91,10 @@ async function loadData(){
   if(db){
     const snap = await fb.getDocs(fb.collection(db,'products'));
     products = snap.docs.map(d=>({id:d.id,...d.data()}));
-    if(auth.currentUser){
-      const osnap = await fb.getDocs(fb.collection(db,'orders'));
-      orders = osnap.docs.map(d=>({id:d.id,...d.data()})).sort((a,b)=>(b.createdAt||0)-(a.createdAt||0));
-    }
   } else {
     products = localProducts(); orders = localOrders();
   }
-  renderProducts(); renderAdmin();
+  renderProducts();
 }
 
 function renderProducts(){
@@ -177,49 +140,7 @@ $('orderBtn').onclick = async () => {
   cart=[]; saveCart(); toast('تم استلام طلبك، هنكلمك للتأكيد');
 };
 
-function renderAdmin(){
-  $('adminProducts').innerHTML = products.length ? '<table>'+products.map(p=>`<tr><td>${esc(p.name)}</td><td>${money(p.price)} جنيه</td><td>${esc(p.category||'')}</td><td><button class="secondary" onclick="editProduct('${esc(p.id)}')">تعديل</button> <button class="danger" onclick="deleteProduct('${esc(p.id)}')">حذف</button></td></tr>`).join('')+'</table>' : '<p class="muted">لسه مفيش منتجات، سجل أول منتج من فوق.</p>';
-  $('adminOrders').innerHTML = orders.length ? '<table>'+orders.map(o=>`<tr><td>${esc(o.customer?.name||'')}<br><span class="muted">${esc(o.customer?.phone||'')} — ${esc(o.customer?.city||'')}</span></td><td>${(o.items||[]).map(i=>esc(i.name)+' × '+Number(i.qty||0)).join('<br>')}</td><td>${money(o.total)} جنيه</td><td>${esc(o.status||'')}</td></tr>`).join('')+'</table>' : '<p class="muted">لا توجد طلبات بعد.</p>';
-}
-window.editProduct = id => {
-  const p=products.find(x=>x.id===id); if(!p) return;
-  $('pId').value=p.id; $('pName').value=p.name||''; $('pPrice').value=p.price||'';
-  $('pCategory').value=p.category||'أخرى'; $('pSize').value=p.size||'';
-  $('pImage').value=p.image||''; $('pDesc').value=p.desc||'';
-  $('pAvailable').value=(p.available===false||p.available===0)?'0':'1';
-  window.scrollTo({top:$('adminPanel').offsetTop,behavior:'smooth'});
-};
-window.deleteProduct = async id => {
-  if(!confirm('حذف المنتج؟')) return;
-  if(db) await fb.deleteDoc(fb.doc(db,'products',id));
-  else setLocalProducts(localProducts().filter(p=>p.id!==id));
-  await loadData(); toast('اتحذف المنتج');
-};
-$('clearProductBtn').onclick = () => { ['pId','pName','pPrice','pSize','pImage','pDesc'].forEach(i=>$(i).value=''); };
-$('saveProductBtn').onclick = async () => {
-  const p={name:$('pName').value.trim(),price:Number($('pPrice').value||0),category:$('pCategory').value,
-    size:$('pSize').value.trim(),image:$('pImage').value.trim(),desc:$('pDesc').value.trim(),
-    available:$('pAvailable').value==='1'};
-  if(!p.name || !p.price) return toast('اكتب اسم المنتج والسعر');
-  const id=$('pId').value;
-  if(db){ if(id) await fb.setDoc(fb.doc(db,'products',id),p); else await fb.addDoc(fb.collection(db,'products'),p); }
-  else { const list=localProducts(); if(id){ const i=list.findIndex(x=>x.id===id); list[i]={id,...p}; } else list.push({id:'local-'+Date.now(),...p}); setLocalProducts(list); }
-  $('clearProductBtn').click(); await loadData(); toast('اتحفظ المنتج');
-};
-
-$('loginBtn').onclick = async () => {
-  try{
-    if(auth) await fb.signInWithEmailAndPassword(auth,$('adminEmail').value.trim(),$('adminPass').value);
-    $('loginBox').classList.add('hidden'); $('dashBox').classList.remove('hidden');
-    await loadData();
-  }catch(e){ toast('بيانات الدخول غلط'); }
-};
-$('logoutBtn').onclick = async () => {
-  if(auth) await fb.signOut(auth);
-  $('dashBox').classList.add('hidden'); $('loginBox').classList.remove('hidden');
-};
 $('cartBtn').onclick = () => $('cartPanel').classList.toggle('hidden');
-$('adminBtn').onclick = () => $('adminPanel').classList.toggle('hidden');
 $('search').oninput = renderProducts; $('category').onchange = renderProducts;
 
 renderCart();
