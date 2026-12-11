@@ -60,6 +60,21 @@ label{font-weight:700;display:block}label input{margin-top:8px}
 .section-head{display:flex;justify-content:space-between;align-items:end;margin:6px 2px 16px}
 .section-head h2{margin:0;font-size:28px}.section-head p{margin:4px 0 0;color:var(--muted)}
 #checkoutPanel{border:2px solid #bfe3ff;background:linear-gradient(180deg,#fff,#f4faff)}
+
+.card{border-radius:26px}
+.card .img-wrap{position:relative;overflow:hidden;background:linear-gradient(150deg,#e8f5ff,#cfeaff)}
+.card .img-wrap img{height:250px}
+.card .img-wrap:after{content:"";position:absolute;inset:auto 0 0;height:70px;background:linear-gradient(transparent,rgba(7,24,46,.28))}
+.card .cat-badge{position:absolute;top:14px;inset-inline-start:14px;z-index:2;background:rgba(7,24,46,.82);color:#fff;padding:6px 13px;border-radius:999px;font-size:13px;font-weight:800;backdrop-filter:blur(6px)}
+.card .size-badge{position:absolute;bottom:14px;inset-inline-start:14px;z-index:2;background:#fff;color:var(--ink);padding:5px 12px;border-radius:999px;font-size:13px;font-weight:800;box-shadow:0 6px 16px rgba(0,0,0,.18)}
+.card .body{padding:20px}
+.card h3{font-size:21px;line-height:1.45}
+.card .desc{color:var(--muted);line-height:1.75;margin:2px 0;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:52px}
+.price-row{display:flex;align-items:center;justify-content:space-between;gap:10px;border-top:1.5px dashed var(--line);padding-top:14px;margin-top:8px}
+.price{margin:0}.price small{display:block;font-size:12px;color:var(--muted);font-weight:700}
+.stock{color:var(--ok);font-weight:800;font-size:13px;background:#e7f8f1;padding:5px 11px;border-radius:999px;white-space:nowrap}
+.card button{border-radius:16px}
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr;gap:12px}.card .img-wrap img{height:150px}.card .body{padding:13px}.card h3{font-size:16px}.price{font-size:19px}.card .desc{display:none}.stock{display:none}}
 </style>
 </head>
 <body>
@@ -161,13 +176,19 @@ function renderProducts(){
   $('empty').classList.toggle('hidden', list.length>0);
   $('products').innerHTML = list.map(p=>`
     <article class="card">
-      <img src="${esc(p.image||'')}" alt="" onerror="this.style.display='none'">
+      <div class="img-wrap">
+        <span class="cat-badge">${esc(p.category||'تلاجة عرض')}</span>
+        ${p.size?`<span class="size-badge">📏 ${esc(p.size)}</span>`:''}
+        <img src="${esc(p.image||'')}" alt="${esc(p.name||'')}" loading="lazy" onerror="this.style.opacity=0">
+      </div>
       <div class="body">
         <h3>${esc(p.name||'')}</h3>
-        <div><span class="chip">${esc(p.category||'')}</span> <span class="muted">${esc(p.size||'')}</span></div>
-        <p>${esc(p.desc||'')}</p>
-        <div class="price">${money(p.price)} جنيه</div>
-        <button onclick="addToCart('${esc(p.id)}')">أضف للسلة</button>
+        <p class="desc">${esc(p.desc||'تلاجة عرض عملية بتبريد قوي وشكل يليق بمحلك.')}</p>
+        <div class="price-row">
+          <div class="price"><small>السعر</small>${money(p.price)} جنيه</div>
+          <span class="stock">● متاح</span>
+        </div>
+        <button onclick="addToCart('${esc(p.id)}')">🛒 أضف لعربة التسوق</button>
       </div>
     </article>`).join('');
 }
